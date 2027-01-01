@@ -1,0 +1,11 @@
+# Signing keys & local secrets (NEVER commit private keystores)
+keystore/
+*.jks
+*.keystore
+
+# Build artifacts (published via GitHub Releases instead)
+*.apk
+build/
+out/
+.DS_Store
+Thumbs.db

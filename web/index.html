@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-accent="jade">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F3EE" />
+  <title>清账 · QingLedger</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Top Header -->
+    <header class="topbar" id="topbar"></header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content" id="main-content"></main>
+
+    <!-- Floating Frosted Bottom Navigation Dock -->
+    <div class="bottom-dock-wrap">
+      <nav class="bottom-dock" id="bottom-dock" aria-label="主导航"></nav>
+    </div>
+  </div>
+
+  <!-- 3-Second Add / Edit Expense Bottom Sheet -->
+  <div class="sheet-backdrop" id="editor-backdrop" aria-hidden="true">
+    <div class="sheet-panel" id="editor-panel" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Modal Dialog Layer (Month Picker, Budget Editor, Custom Category, Templates) -->
+  <div class="dialog-backdrop" id="dialog-backdrop" aria-hidden="true">
+    <div class="dialog-card" id="dialog-card" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Hidden file input for web JSON backup restore -->
+  <input type="file" id="json-file-input" accept="application/json,.json" style="display:none" />
+
+  <!-- Floating Toast with Undo -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="icons.js"></script>
+  <script src="store.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

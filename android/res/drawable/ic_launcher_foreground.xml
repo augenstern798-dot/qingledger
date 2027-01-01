@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist Ivory Ledger Card Emblem (centered inside 66dp adaptive safe zone) -->
+    <path
+        android:fillColor="#F5F3EE"
+        android:pathData="M36,28h36c4.4,0 8,3.6 8,8v36c0,4.4 -3.6,8 -8,8H36c-4.4,0 -8,-3.6 -8,-8V36c0,-4.4 3.6,-8 8,-8z" />
+    <!-- Jade Emerald Accent Ribbon at Top-Right -->
+    <path
+        android:fillColor="#12A173"
+        android:pathData="M61,28h9v16l-4.5,-3.2L61,44V28z" />
+    <!-- Stylized Architectural ¥ Mark in Deep Ink -->
+    <path
+        android:pathData="M43,45L54,58L65,45"
+        android:strokeWidth="4.4"
+        android:strokeColor="#132820"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M54,57V72"
+        android:strokeWidth="4.4"
+        android:strokeColor="#132820"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M44,61H64"
+        android:strokeWidth="3.6"
+        android:strokeColor="#12A173"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M46,67.5H62"
+        android:strokeWidth="3.6"
+        android:strokeColor="#132820"
+        android:strokeLineCap="round" />
+</vector>
