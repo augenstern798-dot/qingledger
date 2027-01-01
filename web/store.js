@@ -25,19 +25,11 @@
     { id: 'cat_gift', name: '红包礼金', type: 'income', icon: 'gift', color: '#C84E53' }
   ];
 
-  const DEFAULT_ACCOUNTS = [
-    { id: 'acct_wechat', name: '微信支付', icon: 'wechat', color: '#1AAD6E' },
-    { id: 'acct_alipay', name: '支付宝', icon: 'alipay', color: '#2B7DE9' },
-    { id: 'acct_bank', name: '银行卡', icon: 'bank', color: '#4E5D78' },
-    { id: 'acct_credit', name: '信用卡', icon: 'credit', color: '#9E5840' },
-    { id: 'acct_cash', name: '现金', icon: 'cash', color: '#8A795D' }
-  ];
-
   const DEFAULT_TEMPLATES = [
-    { id: 'tpl_rent', title: '每月房租', type: 'expense', amount: 2200, categoryId: 'cat_housing', accountId: 'acct_bank', note: '月度房租' },
-    { id: 'tpl_phone', title: '手机话费', type: 'expense', amount: 59, categoryId: 'cat_utilities', accountId: 'acct_wechat', note: '每月套餐话费' },
-    { id: 'tpl_commute', title: '地铁通勤', type: 'expense', amount: 8, categoryId: 'cat_transport', accountId: 'acct_alipay', note: '上下班地铁' },
-    { id: 'tpl_coffee', title: '早间咖啡', type: 'expense', amount: 18, categoryId: 'cat_coffee', accountId: 'acct_wechat', note: '冰美式' }
+    { id: 'tpl_rent', title: '每月房租', type: 'expense', amount: 2200, categoryId: 'cat_housing', note: '月度房租' },
+    { id: 'tpl_phone', title: '手机话费', type: 'expense', amount: 59, categoryId: 'cat_utilities', note: '每月套餐话费' },
+    { id: 'tpl_commute', title: '地铁通勤', type: 'expense', amount: 8, categoryId: 'cat_transport', note: '上下班地铁' },
+    { id: 'tpl_coffee', title: '早间咖啡', type: 'expense', amount: 18, categoryId: 'cat_coffee', note: '冰美式' }
   ];
 
   const COLOR_SWATCHES = [
@@ -90,41 +82,41 @@
 
     // Build tasteful, realistic monthly records relative to today
     const items = [
-      { type: 'income', amount: 11500, categoryId: 'cat_salary', accountId: 'acct_bank', date: cur(1), time: '09:30', note: '本月工资到账' },
-      { type: 'expense', amount: 2200, categoryId: 'cat_housing', accountId: 'acct_bank', date: cur(1), time: '10:05', note: '公寓月租' },
-      { type: 'expense', amount: 36.5, categoryId: 'cat_dining', accountId: 'acct_wechat', date: cur(Math.max(1, todayD)), time: '12:18', note: '工作日轻食午餐' },
-      { type: 'expense', amount: 19, categoryId: 'cat_coffee', accountId: 'acct_wechat', date: cur(Math.max(1, todayD)), time: '08:52', note: '燕麦拿铁' },
-      { type: 'expense', amount: 8, categoryId: 'cat_transport', accountId: 'acct_alipay', date: cur(Math.max(1, todayD)), time: '08:25', note: '早高峰地铁' }
+      { type: 'income', amount: 11500, categoryId: 'cat_salary', date: cur(1), time: '09:30', note: '本月工资到账' },
+      { type: 'expense', amount: 2200, categoryId: 'cat_housing', date: cur(1), time: '10:05', note: '公寓月租' },
+      { type: 'expense', amount: 36.5, categoryId: 'cat_dining', date: cur(Math.max(1, todayD)), time: '12:18', note: '工作日轻食午餐' },
+      { type: 'expense', amount: 19, categoryId: 'cat_coffee', date: cur(Math.max(1, todayD)), time: '08:52', note: '燕麦拿铁' },
+      { type: 'expense', amount: 8, categoryId: 'cat_transport', date: cur(Math.max(1, todayD)), time: '08:25', note: '早高峰地铁' }
     ];
 
     if (todayD >= 2) {
       items.push(
-        { type: 'expense', amount: 128.8, categoryId: 'cat_groceries', accountId: 'acct_alipay', date: cur(Math.max(1, todayD - 1)), time: '18:40', note: '山姆生鲜水果蔬菜' },
-        { type: 'expense', amount: 59, categoryId: 'cat_utilities', accountId: 'acct_wechat', date: cur(Math.max(1, todayD - 1)), time: '11:12', note: '每月手机话费' }
+        { type: 'expense', amount: 128.8, categoryId: 'cat_groceries', date: cur(Math.max(1, todayD - 1)), time: '18:40', note: '山姆生鲜水果蔬菜' },
+        { type: 'expense', amount: 59, categoryId: 'cat_utilities', date: cur(Math.max(1, todayD - 1)), time: '11:12', note: '每月手机话费' }
       );
     }
     if (todayD >= 4) {
       items.push(
-        { type: 'expense', amount: 268, categoryId: 'cat_shopping', accountId: 'acct_credit', date: cur(Math.max(1, todayD - 3)), time: '20:15', note: '冬季针织衫' },
-        { type: 'expense', amount: 86, categoryId: 'cat_dining', accountId: 'acct_wechat', date: cur(Math.max(1, todayD - 2)), time: '19:22', note: '晚饭牛肉面与小菜' }
+        { type: 'expense', amount: 268, categoryId: 'cat_shopping', date: cur(Math.max(1, todayD - 3)), time: '20:15', note: '冬季针织衫' },
+        { type: 'expense', amount: 86, categoryId: 'cat_dining', date: cur(Math.max(1, todayD - 2)), time: '19:22', note: '晚饭牛肉面与小菜' }
       );
     }
     if (todayD >= 7) {
       items.push(
-        { type: 'expense', amount: 158, categoryId: 'cat_social', accountId: 'acct_wechat', date: cur(Math.max(1, todayD - 5)), time: '21:10', note: '和朋友周末聚餐 AA' },
-        { type: 'expense', amount: 45, categoryId: 'cat_entertainment', accountId: 'acct_alipay', date: cur(Math.max(1, todayD - 6)), time: '15:30', note: '周末电影票' },
-        { type: 'income', amount: 320, categoryId: 'cat_refund', accountId: 'acct_bank', date: cur(Math.max(1, todayD - 4)), time: '16:00', note: '差旅交通报销' }
+        { type: 'expense', amount: 158, categoryId: 'cat_social', date: cur(Math.max(1, todayD - 5)), time: '21:10', note: '和朋友周末聚餐 AA' },
+        { type: 'expense', amount: 45, categoryId: 'cat_entertainment', date: cur(Math.max(1, todayD - 6)), time: '15:30', note: '周末电影票' },
+        { type: 'income', amount: 320, categoryId: 'cat_refund', date: cur(Math.max(1, todayD - 4)), time: '16:00', note: '差旅交通报销' }
       );
     }
 
     // Always add clean previous month baseline so MoM comparison works immediately
     items.push(
-      { type: 'income', amount: 11200, categoryId: 'cat_salary', accountId: 'acct_bank', date: prev(1), time: '09:30', note: '上月工资' },
-      { type: 'expense', amount: 2200, categoryId: 'cat_housing', accountId: 'acct_bank', date: prev(2), time: '10:00', note: '上月房租' },
-      { type: 'expense', amount: 640, categoryId: 'cat_dining', accountId: 'acct_wechat', date: prev(8), time: '12:30', note: '上月餐饮汇总' },
-      { type: 'expense', amount: 310, categoryId: 'cat_groceries', accountId: 'acct_alipay', date: prev(14), time: '18:20', note: '商超采购' },
-      { type: 'expense', amount: 420, categoryId: 'cat_shopping', accountId: 'acct_credit', date: prev(19), time: '21:05', note: '日用与衣物' },
-      { type: 'expense', amount: 165, categoryId: 'cat_transport', accountId: 'acct_alipay', date: prev(24), time: '08:40', note: '月度出行交通' }
+      { type: 'income', amount: 11200, categoryId: 'cat_salary', date: prev(1), time: '09:30', note: '上月工资' },
+      { type: 'expense', amount: 2200, categoryId: 'cat_housing', date: prev(2), time: '10:00', note: '上月房租' },
+      { type: 'expense', amount: 640, categoryId: 'cat_dining', date: prev(8), time: '12:30', note: '上月餐饮汇总' },
+      { type: 'expense', amount: 310, categoryId: 'cat_groceries', date: prev(14), time: '18:20', note: '商超采购' },
+      { type: 'expense', amount: 420, categoryId: 'cat_shopping', date: prev(19), time: '21:05', note: '日用与衣物' },
+      { type: 'expense', amount: 165, categoryId: 'cat_transport', date: prev(24), time: '08:40', note: '月度出行交通' }
     );
 
     return items.map((item, idx) => ({
@@ -136,11 +128,10 @@
 
   function createDefaultState() {
     return {
-      version: 1,
+      version: 2,
       isSampleData: true,
       transactions: buildSampleTransactions(),
       categories: DEFAULT_CATEGORIES.slice(),
-      accounts: DEFAULT_ACCOUNTS.slice(),
       templates: DEFAULT_TEMPLATES.slice(),
       budget: {
         monthlyTotal: 4500,
@@ -153,8 +144,7 @@
       settings: {
         theme: 'light', // 'light' | 'dark'
         accent: 'jade', // 'jade' | 'indigo' | 'terracotta'
-        hideAmounts: false,
-        defaultAccountId: 'acct_wechat'
+        hideAmounts: false
       }
     };
   }
@@ -184,11 +174,10 @@
         if (parsed && Array.isArray(parsed.transactions)) {
           const def = createDefaultState();
           return {
-            version: 1,
+            version: 2,
             isSampleData: Boolean(parsed.isSampleData),
             transactions: parsed.transactions,
             categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : def.categories,
-            accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : def.accounts,
             templates: Array.isArray(parsed.templates) ? parsed.templates : def.templates,
             budget: {
               monthlyTotal: typeof parsed.budget?.monthlyTotal === 'number' ? parsed.budget.monthlyTotal : def.budget.monthlyTotal,
@@ -271,8 +260,7 @@
 
   function buildCsv(transactions) {
     const catMap = Object.fromEntries(state.categories.map(c => [c.id, c.name]));
-    const acctMap = Object.fromEntries(state.accounts.map(a => [a.id, a.name]));
-    const header = ['日期', '时间', '类型', '分类', '金额(元)', '账户', '备注'];
+    const header = ['日期', '时间', '类型', '分类', '金额(元)', '备注'];
     const escapeCsv = (s) => {
       const str = String(s ?? '');
       return /[",\r\n]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
@@ -286,7 +274,6 @@
         t.type === 'income' ? '收入' : '支出',
         catMap[t.categoryId] || '其他',
         t.amount.toFixed(2),
-        acctMap[t.accountId] || '默认账户',
         t.note || ''
       ].map(escapeCsv).join(','));
     }
@@ -346,8 +333,14 @@
     getCategory(id) {
       return state.categories.find(c => c.id === id) || state.categories[0];
     },
-    getAccount(id) {
-      return state.accounts.find(a => a.id === id) || state.accounts[0];
+
+    getAppVersion() {
+      try {
+        if (hasAndroidBridge() && typeof global.AndroidBridge.getAppVersion === 'function') {
+          return global.AndroidBridge.getAppVersion() || '1.1.0';
+        }
+      } catch (e) {}
+      return '1.1.0';
     },
 
     addTransaction(tx) {
@@ -356,14 +349,12 @@
         type: tx.type === 'income' ? 'income' : 'expense',
         amount: Math.round(Number(tx.amount) * 100) / 100,
         categoryId: tx.categoryId,
-        accountId: tx.accountId || state.settings.defaultAccountId,
         date: tx.date || todayYMD(),
         time: tx.time || (() => { const d = new Date(); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; })(),
         note: (tx.note || '').trim(),
         createdAt: Date.now()
       };
       state.transactions.unshift(entry);
-      state.settings.defaultAccountId = entry.accountId;
       persist();
       return entry;
     },
@@ -445,7 +436,6 @@
         type: tpl.type === 'income' ? 'income' : 'expense',
         amount: Math.round(Number(tpl.amount) * 100) / 100,
         categoryId: tpl.categoryId,
-        accountId: tpl.accountId || state.settings.defaultAccountId,
         note: (tpl.note || tpl.title).trim()
       };
       state.templates.push(entry);
@@ -500,11 +490,10 @@
       }
       const def = createDefaultState();
       state = {
-        version: 1,
+        version: 2,
         isSampleData: false,
         transactions: parsed.transactions,
         categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : def.categories,
-        accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : def.accounts,
         templates: Array.isArray(parsed.templates) ? parsed.templates : def.templates,
         budget: parsed.budget || def.budget,
         settings: { ...def.settings, ...(parsed.settings || {}) }

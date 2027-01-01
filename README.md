@@ -5,14 +5,14 @@
 <h1 align="center">清账 · QingLedger</h1>
 
 <p align="center">
-  <strong>极简、温润、100% 本地离线的安卓月度记账小软件</strong><br />
-  69 KB 极速轻量化 APK · 零广告 · 零敏感权限 · 3 秒内置算术记账
+  <strong>极简、温润、账单 100% 本地私密存储的安卓月度记账小软件</strong><br />
+  ~75 KB 极速轻量化 APK · 零广告 · 3 秒内置算术记账 · 支持应用内一键升级
 </p>
 
 <p align="center">
   <img alt="Android 8.0+" src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--35)-0F8F66?style=flat-square" />
-  <img alt="APK Size" src="https://img.shields.io/badge/APK%20Size-~69%20KB-132820?style=flat-square" />
-  <img alt="Offline Privacy" src="https://img.shields.io/badge/Privacy-100%25%20Offline%20%7C%200%20Permissions-2D8A68?style=flat-square" />
+  <img alt="APK Size" src="https://img.shields.io/badge/APK%20Size-~75%20KB-132820?style=flat-square" />
+  <img alt="Local Data" src="https://img.shields.io/badge/Data-100%25%20Local%20Storage-2D8A68?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-625F57?style=flat-square" />
 </p>
 
@@ -37,11 +37,11 @@
 
 ## 下载安装
 
-前往本仓库右侧 **[Releases](../../releases/latest)** 下载最新签名安装包 `QingLedger-v1.0.0.apk`，发送到安卓手机直接安装即可。
+前往本仓库右侧 **[Releases](../../releases/latest)** 下载最新签名安装包 `QingLedger-v*.apk`，发送到安卓手机直接安装即可；安装后支持在 App 内自动检测新版本并一键下载覆盖升级（账单数据完整保留）。
 
 - 兼容 **Android 8.0 (API 26) 至 Android 16 (API 35+)**
-- 仅 **~69 KB**，冷启动毫秒级响应
-- **零联网权限、零存储敏感权限**：所有账单数据均安全保存在本机应用私有目录，绝不上传云端
+- 仅 **~75 KB**，冷启动毫秒级响应
+- **隐私优先**：联网权限仅用于检测与下载 GitHub Releases 新版本安装包，所有个人账单 100% 保存在手机本机私有目录，绝不上传云端
 
 ---
 
@@ -53,16 +53,17 @@
   - 支持隐私小眼睛一键遮罩金额、按关键词/类型/分类搜索筛选、删除账单 4 秒撤销 Toast
 - **3 秒极速记账**
   - 底部悬浮 `+` 呼出物理弹簧抽屉，内置算术计算器键盘（支持 `28.5+12` 实时计算与安卓原生震动反馈），无需弹出系统输入法
-  - 内置 18 个高频收支分类与 5 个常用支付账户（微信支付、支付宝、银行卡、信用卡、现金），支持自定义分类图标与色标
+  - 专注“花了多少钱、花在哪”，不强迫区分支付账户；内置 18 个高频收支分类，支持自定义分类图标与色标
 - **月度 / 年度统计洞察**
   - 支持按月 / 按年切换、上月环比与上年同比增减分析
   - 纯矢量交互式 SVG 环形构成图、每日/每月趋势柱状图（含均值参考线）、分类排行钻取与单笔支出 Top 5
 - **支出热力日历**
   - 按月展示每日消费热力色阶与当日金额，点击任意日期查看当日账单并一键「补记一笔」
-- **多账户、快捷模板与本地备份**
+- **快捷模板、本地备份与自动升级**
   - 支持分分类月预算限额、固定花销快捷模板（房租/话费/通勤/咖啡一键入账）
   - 支持浅色「宣纸暖瓷」/ 深色「曜石深林」以及 **墨翠 / 靛青 / 陶暖** 三套主题色
   - 通过安卓原生存储框架（SAF）一键导出 **Excel 兼容 UTF-8 BOM CSV** 账单、导出/恢复 **JSON 完整备份**，并支持一键分享月度文字账单简报
+  - **GitHub Actions 自动出包 + App 内升级**：代码推送到 `main` 后自动编译同签名新版 APK 并发布 Release，手机端自动检测并弹窗提示一键升级
 
 ---
 

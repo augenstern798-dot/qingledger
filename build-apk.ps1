@@ -3,6 +3,8 @@
     [string]$SdkHome = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }),
     [string]$BuildToolsVersion = "35.0.0",
     [string]$PlatformVersion = "android-35",
+    [int]$VersionCode = 2,
+    [string]$VersionName = "1.1.0",
     [string]$KeystorePass = $(if ($env:KEYSTORE_PASS) { $env:KEYSTORE_PASS } else { "qingzhang2027" }),
     [string]$KeyAlias = "qingzhang"
 )
@@ -64,8 +66,8 @@ Write-Host "[4/8] Linking resources, manifest, and web assets..."
 & "$BuildTools\aapt2.exe" link `
     --min-sdk-version 26 `
     --target-sdk-version 35 `
-    --version-code 1 `
-    --version-name "1.0.0" `
+    --version-code $VersionCode `
+    --version-name $VersionName `
     -I $AndroidJar `
     --manifest "$StageDir\AndroidManifest.xml" `
     -A "$StageDir\assets" `
@@ -92,7 +94,7 @@ if ($LASTEXITCODE -ne 0) { throw "jar uf failed" }
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
 
 Write-Host "[8/8] Signing & verifying final release APK..."
-$FinalAsciiApk = "$OutDir\QingLedger-v1.0.0.apk"
+$FinalAsciiApk = "$OutDir\QingLedger-v$VersionName.apk"
 & "$BuildTools\apksigner.bat" sign `
     --ks $KeystorePath `
     --ks-key-alias $KeyAlias `
@@ -111,7 +113,7 @@ if ($BadPaths.Count -gt 0) {
     throw "APK contains Windows backslash paths: $($BadPaths -join ', ')"
 }
 
-$DestApk = Join-Path $ProjectRoot "QingLedger-v1.0.0.apk"
+$DestApk = Join-Path $ProjectRoot "QingLedger-v$VersionName.apk"
 Copy-Item -Force $FinalAsciiApk $DestApk
 
 $Info = Get-Item $DestApk

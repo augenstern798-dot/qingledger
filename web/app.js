@@ -30,10 +30,14 @@
       type: 'expense',
       expr: '0',
       categoryId: 'cat_dining',
-      accountId: 'acct_wechat',
       date: S.todayYMD(),
       note: ''
     },
+
+    updateInfo: null,
+    updateDownloading: false,
+    updateProgress: 0,
+    checkingUpdate: false,
 
     dialog: {
       open: false,
@@ -379,7 +383,7 @@
     const searchHtml = ui.searchOpen ? `
       <div class="search-box">
         ${I.render('search', 17)}
-        <input id="ledger-search-input" type="search" placeholder="搜索备注、分类、账户或金额..." value="${esc(ui.searchQuery)}" />
+        <input id="ledger-search-input" type="search" placeholder="搜索备注、分类或金额..." value="${esc(ui.searchQuery)}" />
         ${ui.searchQuery ? `<button class="search-clear tap" id="btn-clear-search">${I.render('close', 16)}</button>` : ''}
       </div>` : '';
 
@@ -395,10 +399,8 @@
       const q = ui.searchQuery.trim().toLowerCase();
       filtered = filtered.filter(t => {
         const cat = S.getCategory(t.categoryId);
-        const acct = S.getAccount(t.accountId);
         return (t.note || '').toLowerCase().includes(q)
           || (cat && cat.name.toLowerCase().includes(q))
-          || (acct && acct.name.toLowerCase().includes(q))
           || t.amount.toFixed(2).includes(q);
       });
     }
@@ -467,7 +469,34 @@
       listHtml = blocks.join('');
     }
 
-    mainEl.innerHTML = sampleHtml + heroHtml + searchHtml + filterHtml + listHtml;
+    const updateBannerHtml = ui.updateInfo ? `
+      <div class="sample-banner" style="cursor:pointer;" id="btn-open-update-banner">
+        <div class="sample-banner-left">
+          ${I.render('update', 16)}
+          <span>发现新版本 ${esc(ui.updateInfo.version)}</span>
+        </div>
+        <div class="sample-banner-actions">
+          <button class="sample-btn tap" id="btn-banner-upgrade">立即升级</button>
+        </div>
+      </div>` : '';
+
+    mainEl.innerHTML = updateBannerHtml + sampleHtml + heroHtml + searchHtml + filterHtml + listHtml;
+
+    const upBannerBtn = document.getElementById('btn-banner-upgrade');
+    if (upBannerBtn) {
+      upBannerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        S.haptic('tick');
+        openDialog('appUpdate');
+      });
+    }
+    const upBannerRow = document.getElementById('btn-open-update-banner');
+    if (upBannerRow) {
+      upBannerRow.addEventListener('click', () => {
+        S.haptic('tick');
+        openDialog('appUpdate');
+      });
+    }
 
     // Bind events
     const clearSample = document.getElementById('btn-clear-sample');
@@ -564,7 +593,6 @@
 
   function renderTxRow(tx, hide) {
     const cat = S.getCategory(tx.categoryId);
-    const acct = S.getAccount(tx.accountId);
     const isExp = tx.type === 'expense';
     const badgeBg = hexAlpha(cat.color, 0.14);
     return `
@@ -575,7 +603,6 @@
         <div class="tx-info">
           <div class="tx-title-row">
             <span class="tx-cat-name">${esc(cat.name)}</span>
-            <span class="tx-account-tag">${esc(acct.name)}</span>
           </div>
           ${tx.note ? `<div class="tx-note">${esc(tx.note)}</div>` : `<div class="tx-note" style="color:var(--text-tertiary)">${tx.time || ''}</div>`}
         </div>
@@ -930,7 +957,7 @@
   }
 
   // =========================================================================
-  // Tab 4: Manage (预算 / 账户 / 周期模板 / 分类 / 主题 / 备份)
+  // Tab 4: Manage (预算 / 周期模板 / 分类 / 主题 / 备份 / 在线更新)
   // =========================================================================
   function renderManage() {
     const st = S.getState();
@@ -939,14 +966,9 @@
 
     // Per-category spending this month
     const catSpent = {};
-    const acctStats = {};
-    st.accounts.forEach(a => { acctStats[a.id] = { exp: 0, inc: 0 }; });
     for (const t of monthTxs) {
       if (t.type === 'expense') {
         catSpent[t.categoryId] = (catSpent[t.categoryId] || 0) + t.amount;
-        if (acctStats[t.accountId]) acctStats[t.accountId].exp += t.amount;
-      } else {
-        if (acctStats[t.accountId]) acctStats[t.accountId].inc += t.amount;
       }
     }
 
@@ -974,22 +996,6 @@
         </div>`;
     }).join('');
 
-    const accountsHtml = st.accounts.map(a => {
-      const stat = acctStats[a.id] || { exp: 0, inc: 0 };
-      const expStr = stat.exp > 0 ? `-¥${S.formatMoney(stat.exp, hide)}` : `¥${S.formatMoney(0, hide)}`;
-      return `
-        <div class="account-card">
-          <div class="account-head">
-            <span style="color:${a.color};display:grid;place-items:center;">${I.render(a.icon, 17)}</span>
-            <span>${esc(a.name)}</span>
-          </div>
-          <div class="account-nums-col">
-            <div class="account-spent num">${expStr}</div>
-            <div class="account-sub num">收入 +¥${S.formatMoney(stat.inc, hide)}</div>
-          </div>
-        </div>`;
-    }).join('');
-
     const templatesHtml = st.templates.length ? st.templates.map(tpl => {
       const cat = S.getCategory(tpl.categoryId);
       return `
@@ -1012,6 +1018,7 @@
 
     const accent = st.settings.accent || 'jade';
     const isDark = st.settings.theme === 'dark';
+    const curVer = S.getAppVersion();
 
     mainEl.innerHTML = `
       <!-- Budget Section -->
@@ -1034,15 +1041,6 @@
           </div>
         </button>
         ${catBudgetsHtml}
-      </section>
-
-      <!-- Accounts Section -->
-      <section class="section-card">
-        <div class="section-header">
-          <div class="section-title">支付账户概览</div>
-          <div class="section-sub">${formatMonthLabel(ui.currentMonth)}</div>
-        </div>
-        <div class="account-grid">${accountsHtml}</div>
       </section>
 
       <!-- Recurring Templates -->
@@ -1104,9 +1102,23 @@
       <!-- Data & Local Backup -->
       <section class="section-card">
         <div class="section-header">
-          <div class="section-title">数据导出与本地备份</div>
-          <div class="section-sub">100% 离线隐私</div>
+          <div class="section-title">数据导出与版本更新</div>
+          <div class="section-sub">账单仅存本机</div>
         </div>
+
+        <button class="setting-row tap" id="btn-check-update">
+          <div class="setting-left">
+            <div class="setting-icon" style="${ui.updateInfo ? 'background:var(--accent-soft);color:var(--accent);' : ''}">${I.render('update', 18)}</div>
+            <div>
+              <div class="setting-title">检查新版本</div>
+              <div class="setting-desc">${ui.checkingUpdate ? '正在连接 GitHub 检测版本...' : (ui.updateInfo ? `发现新版本 ${ui.updateInfo.version}，点击一键升级` : `当前版本 v${curVer}，支持自动检测新版 APK`)}</div>
+            </div>
+          </div>
+          <div class="setting-right">
+            ${ui.updateInfo ? `<span class="update-badge">NEW</span>` : `<span class="num" style="font-size:12.5px;">v${curVer}</span>`}
+            ${I.render('chevronRight', 16)}
+          </div>
+        </button>
 
         <button class="setting-row tap" id="btn-share-summary">
           <div class="setting-left">
@@ -1165,7 +1177,7 @@
       </section>
 
       <div style="text-align:center;font-size:12px;color:var(--text-tertiary);padding:4px 0 8px;">
-        清账 · QingLedger v1.0.0 · 纯本地离线记账，零广告不上传
+        清账 · QingLedger v${curVer} · 账单 100% 本地私密存储
       </div>`;
 
     // Bind Manage events
@@ -1197,7 +1209,6 @@
           type: tpl.type,
           amount: tpl.amount,
           categoryId: tpl.categoryId,
-          accountId: tpl.accountId,
           date: S.todayYMD(),
           note: tpl.note || tpl.title
         });
@@ -1233,6 +1244,14 @@
     document.getElementById('btn-manage-categories').addEventListener('click', () => {
       S.haptic('tick');
       openDialog('customCategory');
+    });
+    document.getElementById('btn-check-update').addEventListener('click', () => {
+      S.haptic('tick');
+      if (ui.updateInfo) {
+        openDialog('appUpdate');
+        return;
+      }
+      triggerUpdateCheck(true);
     });
     document.getElementById('btn-share-summary').addEventListener('click', () => {
       S.haptic('confirm');
@@ -1276,7 +1295,6 @@
         type: tx.type,
         expr: String(tx.amount),
         categoryId: tx.categoryId,
-        accountId: tx.accountId,
         date: tx.date,
         note: tx.note || ''
       };
@@ -1288,7 +1306,6 @@
         type: 'expense',
         expr: '0',
         categoryId: firstExp.id,
-        accountId: st.settings.defaultAccountId || st.accounts[0].id,
         date: presetDate || S.todayYMD(),
         note: ''
       };
@@ -1358,14 +1375,6 @@
               <span class="cat-item-label">${esc(c.name)}</span>
             </button>`;
         }).join('')}
-      </div>
-
-      <div class="account-chips">
-        ${st.accounts.map(a => `
-          <button class="acct-chip tap ${a.id === ed.accountId ? 'active' : ''}" data-ed-acct="${a.id}">
-            ${I.render(a.icon, 14)}
-            <span>${esc(a.name)}</span>
-          </button>`).join('')}
       </div>
 
       <div class="meta-strip">
@@ -1439,14 +1448,6 @@
       });
     });
 
-    editorPanel.querySelectorAll('[data-ed-acct]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        S.haptic('tick');
-        ed.accountId = btn.getAttribute('data-ed-acct');
-        renderEditor();
-      });
-    });
-
     document.getElementById('ed-date-input').addEventListener('change', (e) => {
       if (e.target.value) {
         ed.date = e.target.value;
@@ -1486,7 +1487,6 @@
           type: ed.type,
           amount,
           categoryId: ed.categoryId,
-          accountId: ed.accountId,
           date: ed.date,
           note: ed.note
         });
@@ -1496,7 +1496,6 @@
           type: ed.type,
           amount,
           categoryId: ed.categoryId,
-          accountId: ed.accountId,
           date: ed.date,
           note: ed.note
         });
@@ -1717,15 +1716,10 @@
           <input class="field-input num" id="dlg-tpl-amt" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="例如：99" />
         </div>
         <div class="field-group">
-          <label class="field-label">分类与账户</label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <select class="field-select" id="dlg-tpl-cat">
-              ${expCats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
-            </select>
-            <select class="field-select" id="dlg-tpl-acct">
-              ${st.accounts.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}
-            </select>
-          </div>
+          <label class="field-label">所属分类</label>
+          <select class="field-select" id="dlg-tpl-cat">
+            ${expCats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+          </select>
         </div>
         <div class="dialog-actions">
           <button class="btn-secondary tap" id="dlg-cancel">取消</button>
@@ -1746,8 +1740,7 @@
           title,
           type: 'expense',
           amount: amt,
-          categoryId: document.getElementById('dlg-tpl-cat').value,
-          accountId: document.getElementById('dlg-tpl-acct').value
+          categoryId: document.getElementById('dlg-tpl-cat').value
         });
         closeDialog();
         showToast('模板添加成功');
@@ -1825,6 +1818,67 @@
         closeDialog();
         showToast(`已添加分类「${name}」`);
         renderAll();
+      });
+      return;
+    }
+
+    if (d.kind === 'appUpdate' && ui.updateInfo) {
+      const info = ui.updateInfo;
+      const sizeKb = info.size ? `${(info.size / 1024).toFixed(1)} KB` : '';
+      dialogCard.innerHTML = `
+        <div class="dialog-title">
+          <span style="display:flex;align-items:center;gap:8px;">
+            <span>发现新版本</span>
+            <span class="update-badge num">${esc(info.version)}</span>
+          </span>
+          <button class="sheet-close-btn tap" id="dlg-close">${I.render('close', 17)}</button>
+        </div>
+        <div style="font-size:12.5px;color:var(--text-tertiary);margin:-6px 0 10px;">
+          当前版本 v${S.getAppVersion()}${sizeKb ? ` · 安装包 ${sizeKb}` : ''} · 覆盖安装保留所有账单
+        </div>
+        <div class="update-notes-box">${esc(info.notes || '包含最新界面优化与功能改进。')}</div>
+        ${ui.updateDownloading ? `
+          <div class="update-progress-wrap">
+            <div class="update-progress-row">
+              <span>正在下载安装包...</span>
+              <span class="num">${ui.updateProgress}%</span>
+            </div>
+            <div class="budget-track">
+              <div class="budget-fill" style="width:${ui.updateProgress}%"></div>
+            </div>
+          </div>` : ''}
+        <div class="dialog-actions" style="justify-content:space-between;">
+          <button class="btn-secondary tap" id="dlg-open-web">浏览器下载</button>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary tap" id="dlg-later">稍后</button>
+            <button class="btn-primary tap" id="dlg-install-now" ${ui.updateDownloading ? 'disabled style="opacity:0.6;"' : ''}>
+              ${ui.updateDownloading ? '下载中...' : '立即升级'}
+            </button>
+          </div>
+        </div>`;
+
+      document.getElementById('dlg-close').addEventListener('click', closeDialog);
+      document.getElementById('dlg-later').addEventListener('click', closeDialog);
+      document.getElementById('dlg-open-web').addEventListener('click', () => {
+        S.haptic('tick');
+        const target = info.htmlUrl || info.apkUrl;
+        if (S.hasAndroidBridge() && typeof window.AndroidBridge.openExternalUrl === 'function') {
+          window.AndroidBridge.openExternalUrl(target);
+        } else {
+          window.open(target, '_blank');
+        }
+      });
+      document.getElementById('dlg-install-now').addEventListener('click', () => {
+        if (ui.updateDownloading) return;
+        S.haptic('confirm');
+        if (S.hasAndroidBridge() && typeof window.AndroidBridge.downloadAndInstallUpdate === 'function' && info.apkUrl) {
+          ui.updateDownloading = true;
+          ui.updateProgress = 0;
+          renderDialog();
+          window.AndroidBridge.downloadAndInstallUpdate(info.apkUrl);
+        } else {
+          window.open(info.apkUrl || info.htmlUrl, '_blank');
+        }
       });
       return;
     }
@@ -1915,6 +1969,57 @@
     if (msg) showToast(msg);
   };
 
+  function triggerUpdateCheck(manual) {
+    if (ui.checkingUpdate) return;
+    if (S.hasAndroidBridge() && typeof window.AndroidBridge.checkForUpdate === 'function') {
+      ui.checkingUpdate = true;
+      if (ui.activeTab === 'manage') renderManage();
+      window.AndroidBridge.checkForUpdate(Boolean(manual));
+    } else if (manual) {
+      showToast(`当前为网页预览版 v${S.getAppVersion()}`);
+    }
+  }
+
+  window.__onUpdateCheckResult = function (rawJson) {
+    ui.checkingUpdate = false;
+    try {
+      const res = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+      if (res && res.hasUpdate) {
+        ui.updateInfo = res;
+        renderAll();
+        if (res.manual) {
+          openDialog('appUpdate');
+        }
+      } else if (res && res.manual) {
+        if (res.error) showToast(`检查更新失败：${res.error}`);
+        else showToast(`当前已是最新版本 v${S.getAppVersion()}`);
+        if (ui.activeTab === 'manage') renderManage();
+      } else if (ui.activeTab === 'manage') {
+        renderManage();
+      }
+    } catch (e) {
+      if (ui.activeTab === 'manage') renderManage();
+    }
+  };
+
+  window.__onUpdateDownloadProgress = function (pct) {
+    ui.updateProgress = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (ui.dialog.open && ui.dialog.kind === 'appUpdate') {
+      renderDialog();
+    }
+  };
+
+  window.__onUpdateDownloadResult = function (ok, msg) {
+    ui.updateDownloading = false;
+    if (ok) {
+      closeDialog();
+      if (msg) showToast(msg);
+    } else {
+      if (ui.dialog.open && ui.dialog.kind === 'appUpdate') renderDialog();
+      showToast(msg || '下载失败，可尝试点击“浏览器下载”');
+    }
+  };
+
   // =========================================================================
   // Master Render & Boot
   // =========================================================================
@@ -1929,4 +2034,6 @@
   }
 
   renderAll();
+  // Silently check for newer GitHub Release APK shortly after startup
+  setTimeout(() => triggerUpdateCheck(false), 1800);
 })();
